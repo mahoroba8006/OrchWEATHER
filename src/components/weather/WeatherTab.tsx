@@ -393,8 +393,8 @@ export function WeatherTab({ onOpenHistory }: { onOpenHistory?: (req: HistoryReq
               />
               <span style={{ fontSize: '0.75rem', lineHeight: 1.35, color: 'var(--ink-3)', minWidth: 0 }}>
                 {weatherCodeMode === 'severity'
-                  ? '時間帯でいちばん悪い天気を表示'
-                  : '時間帯でいちばん長い天気を表示'}
+                  ? 'いちばん悪い天気を表示'
+                  : 'いちばん長い天気を表示'}
               </span>
             </div>
             <div style={{ padding: '0 0.75rem 0.6rem' }}>
