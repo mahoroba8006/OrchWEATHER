@@ -1,6 +1,5 @@
-// 空もようのカレンダーを「時間帯」で見るときの区切り（4時間ずつ5つ）と、選んだ区切りの保存。
+// 空もようのカレンダーを「時間帯」で見るときの区切り（4時間ずつ5つ）と、選んだ区切りの保持。
 // 区切りの境目（4・8・12・16・20時）は日別の表の午前・午後・夜間の境目とそろえる。
-// 選択は端末ごとの設定（防除などを確かめるのは主にスマホ）なので localStorage にだけ置く。
 
 export const CALENDAR_SLOTS = [
   { label: '朝',   range: '4-8' },
@@ -27,30 +26,14 @@ export function toggleSlot(selection: CalendarSlotSelection, index: number): Cal
     : [...selection, index].sort((a, b) => a - b);
 }
 
-const KEY = 'orch.calendarSlots';
+// 選んだ区切りは、アプリを開いている間だけ覚える（タブを切り替えても残る）。開き直すと「一日」。
+// 端末には保存しない: 時間帯の絞り込みを付けたままだと、マスを1日の天気と読み違えるため
+let current: CalendarSlotSelection = [];
 
-export function parseCalendarSlots(raw: string | null): CalendarSlotSelection {
-  try {
-    const v: unknown = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(v)) return [];
-    const ok = v.filter((i): i is number => Number.isInteger(i) && i >= 0 && i < CALENDAR_SLOTS.length);
-    return [...new Set(ok)].sort((a, b) => a - b);
-  } catch {
-    return [];
-  }
+export function getCalendarSlots(): CalendarSlotSelection {
+  return current;
 }
 
-export function loadCalendarSlots(): CalendarSlotSelection {
-  try {
-    return parseCalendarSlots(localStorage.getItem(KEY));
-  } catch {
-    return [];
-  }
-}
-
-export function saveCalendarSlots(selection: CalendarSlotSelection): void {
-  try {
-    if (selection.length === 0) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, JSON.stringify(selection));
-  } catch { /* localStorage 不可環境は無視 */ }
+export function setCalendarSlots(selection: CalendarSlotSelection): void {
+  current = selection;
 }
