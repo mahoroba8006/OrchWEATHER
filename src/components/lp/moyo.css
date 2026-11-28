@@ -17,7 +17,7 @@
 .lp-moyo__points li::before { content: '— '; opacity: 0.7; }
 .lp-moyo__sub { display: block; margin-left: 1.4em; font-size: 12.5px; font-weight: 400; opacity: 0.9; }
 
-/* カレンダーと午前・午後・夜間の写真（スマホは横にめくる）。見かたの2枚は同じ升に重ね、切り替えで透かす */
+/* カレンダー（一日・朝）と午前・午後・夜間の写真（スマホ・タブレットは横にめくる）。見かたの2枚は同じ升に重ね、切り替えで透かす */
 .lp-moyo__shots {
   display: flex; align-items: flex-start; gap: 16px; margin: 0 calc(-1 * var(--lp-gutter)); padding: 4px var(--lp-gutter) 12px;
   overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
@@ -30,9 +30,9 @@
 .lp-moyo__stack img { grid-area: 1 / 1; display: block; width: 100%; height: auto; transition: opacity 0.9s ease; }
 .lp-moyo__stack img:not(.is-on) { opacity: 0; }
 .lp-moyo__shot figcaption { text-align: center; font-size: 13px; font-weight: 700; line-height: 1.6; text-shadow: 0 1px 10px rgba(20, 40, 70, 0.35); }
-@media (min-width: 720px) {
+@media (min-width: 960px) {
   .lp-moyo__shots { justify-content: center; margin: 0; padding: 4px 0 12px; overflow: visible; }
-  .lp-moyo__shot { width: min(42vw, 400px); }
+  .lp-moyo__shot { width: min(29vw, 340px); }
 }
 
 .lp-moyo__rain { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }

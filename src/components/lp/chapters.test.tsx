@@ -82,7 +82,7 @@ describe('KurabeChapter', () => {
 });
 
 describe('MoyoChapter', () => {
-  it('見出し・2つの見かたの説明・画面写真2枚と説明。最初は「おおむね」', () => {
+  it('見出し・時間帯と2つの見かたの説明・画面写真3枚と説明。最初は「おおむね」', () => {
     const { container } = render(<MoyoChapter />);
     expect(screen.getByRole('heading', { name: '雨マークの日でも、畑に出られる時間がすぐわかる。' })).toBeTruthy();
     const buttons = within(container.querySelector('.lp-moyo__modes') as HTMLElement).getAllByRole('button').map((b) => b.textContent);
@@ -94,37 +94,38 @@ describe('MoyoChapter', () => {
     const screens = container.querySelector('.lp-moyo__screens')!;
     expect(screens.firstElementChild!.querySelector('.lp-moyo__modes')).toBeTruthy();
     expect(screens.firstElementChild!.nextElementSibling!.classList.contains('lp-moyo__shots')).toBe(true);
-    expect(container.querySelector('.lp-moyo__caption')!.textContent).toBe('天気の見かたを、2つから選べる。');
+    expect(container.querySelector('.lp-moyo__caption')!.textContent).toBe('作業したい時間の天気が、すぐ見られる。');
     const points = container.querySelector('.lp-moyo__points')!.textContent;
-    expect(points).toContain('おおむね：いちばん長い天気雨の予報でも、晴れ・くもりの時間が長ければその天気に');
-    expect(points).toContain('ねんのため：いちばん悪い天気晴れの予報でも、にわか雨や雷が見落としにくい');
+    expect(points).toContain('作業する時間だけの天気を、カレンダーで防除は朝、収穫は昼まえ。時間帯を選ぶと、その時間の天気・気温・雨に');
+    expect(points).toContain('天気の見かたは2つおおむね＝いちばん長い天気／ねんのため＝いちばん悪い天気');
     expect(points).toContain('午前（4時〜12時）・午後（12時〜20時）・夜間（20時〜翌4時）');
     expect(points).toContain('1時間ごと、2週間先までの予報を表示');
     expect(points).not.toContain('タップで切り替え');
     // 押されるまでは読み上げない
     expect(container.querySelector('[aria-live="polite"]')!.textContent).toBe('');
     const on = Array.from(container.querySelectorAll('.lp-moyo__shots img.is-on')).map((im) => im.getAttribute('src'));
-    expect(on).toEqual(['/lp/moyo-calendar-gaikyo.webp', '/lp/moyo-daily-gaikyo.webp']);
+    expect(on).toEqual(['/lp/moyo-calendar-gaikyo.webp', '/lp/moyo-slot-gaikyo.webp', '/lp/moyo-daily-gaikyo.webp']);
     const captions = Array.from(container.querySelectorAll('.lp-moyo__shots figcaption')).map((c) => c.textContent);
     expect(captions).toEqual([
       '先週の天気、今日の天気、この先の天気を、ひと目で',
+      '「朝」を選べば、4時〜8時だけの天気に。防除の日取りが、ひと目で',
       '作業時間に合わせて、午前（4時〜12時）・午後（12時〜20時）・夜間（20時〜翌4時）で表示',
     ]);
-    expect(screen.getByText('画面は東京・2026年11月1日朝の表示（10月31日時点の予報）。')).toBeTruthy();
+    expect(screen.getByText('画面は東京・2026年11月29日朝の表示（11月28日時点の予報）。')).toBeTruthy();
     for (const w of ['ぽつぽつ', 'カッパ？', 'カッパ！']) expect(screen.getByText(w)).toBeTruthy();
     expect(container.querySelector('.lp-moyo__tablewrap .lp-moyo__rain')).toBeTruthy();
     expect(container.querySelector('.lp-moyo__hourlylead')!.textContent).toBe('1時間ごとの空がわかる。作業が決まる。');
     expect(screen.getAllByRole('img', { name: /時間別の表/ })).toHaveLength(2);
     expect(screen.getByText('画面は東京・2026年9月8日（雨のち晴れ）の実績。')).toBeTruthy();
   });
-  it('押すと2枚の写真が一緒に切り替わり、GA4 に記録する（動きを減らす設定でも押せる）', () => {
+  it('押すと3枚の写真が一緒に切り替わり、GA4 に記録する（動きを減らす設定でも押せる）', () => {
     const { container } = render(<MoyoChapter />);
     fireEvent.click(screen.getByRole('button', { name: 'ねんのため' }));
     expect(screen.getByRole('button', { name: 'ねんのため' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'おおむね' }).getAttribute('aria-pressed')).toBe('false');
     expect(container.querySelector('[aria-live="polite"]')!.textContent).toBe('ねんのため');
     const on = Array.from(container.querySelectorAll('.lp-moyo__shots img.is-on')).map((im) => im.getAttribute('src'));
-    expect(on).toEqual(['/lp/moyo-calendar-risk.webp', '/lp/moyo-daily-risk.webp']);
+    expect(on).toEqual(['/lp/moyo-calendar-risk.webp', '/lp/moyo-slot-risk.webp', '/lp/moyo-daily-risk.webp']);
     expect(logLpMoyoToggle).toHaveBeenCalledWith('risk');
   });
 });
