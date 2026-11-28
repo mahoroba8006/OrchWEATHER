@@ -7,7 +7,8 @@
 
 import type { ForecastData } from '../api/forecast';
 
-const KEY = 'orch.forecast.v1';
+const KEY = 'orch.forecast.v2'; // v2: 日ごとの区切り（slots）を追加
+const OLD_KEYS = ['orch.forecast.v1'];
 const MAX_ENTRIES = 3;
 /** これより古い予報は出さない（時間別の表の始まりが取得時刻基準のため） */
 export const STORED_FORECAST_MAX_AGE_MS = 12 * 60 * 60 * 1000;
@@ -50,6 +51,7 @@ export function saveStoredForecast(data: ForecastData, lat: number, lon: number)
   const key = locKey(lat, lon);
   const list = [{ key, data }, ...readAll().filter(e => e?.key !== key)].slice(0, MAX_ENTRIES);
   try {
+    for (const k of OLD_KEYS) localStorage.removeItem(k);
     localStorage.setItem(KEY, JSON.stringify(list));
   } catch {
     // 容量超過・プライベートブラウズなど。保存は便利機能なので失敗しても表示には影響させない

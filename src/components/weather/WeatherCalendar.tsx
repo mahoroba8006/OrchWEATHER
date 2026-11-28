@@ -12,6 +12,8 @@ interface Props {
   daily: DailyForecastData[];
   weatherCodeMode: WeatherCodeMode;
   today: string;
+  /** カレンダーで見る時間帯（区切りの番号）。空・未指定は一日 */
+  slots?: readonly number[];
   /** 押せる日（下の日別の表にある日・過ぎた日）を押したとき */
   onPick?: (date: string) => void;
 }
@@ -123,8 +125,8 @@ function DayCell({ day, label, onPick }: { day: CalendarDay; label: string; onPi
     : <div data-date={day.date} title={holiday ?? undefined} style={style}>{body}</div>;
 }
 
-export function WeatherCalendar({ pastDaily, daily, weatherCodeMode, today, onPick }: Props) {
-  const cells = buildCalendar(pastDaily, daily, today, weatherCodeMode);
+export function WeatherCalendar({ pastDaily, daily, weatherCodeMode, today, slots, onPick }: Props) {
+  const cells = buildCalendar(pastDaily, daily, today, weatherCodeMode, slots);
   const { first, last } = calendarRange(today, daily);
   const gridStart = first;
   const range = first.slice(0, 4) === last.slice(0, 4)

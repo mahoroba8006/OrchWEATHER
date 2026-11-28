@@ -87,6 +87,8 @@ store ─┬ locationRepository ─ firebase(Firestore)
 |-----------|------|----------|
 | `weather/WeatherTab.tsx` | 空もよう統括 | 地点解決（`__geo__`/登録/フォールバック）、`useForecast`/`useJmaWarning`/`useAiComment`/`useAiCustomComment` の呼び出し、警報のグループフィルタ（特別警報・未分類は常時表示）、天気コードモード切替、AIステータスバー、各セクションの配置。 |
 | `weather/DailyForecast.tsx` | 日別予報 | 15日分を午前/午後/夜間3分割で描画。`selectCode` で代表天気、`isPlaceholder` 日は「—」、警報ガントバー、半日タップで時間別へジャンプ。 |
+| `weather/WeatherCalendar.tsx` | 天気カレンダー | 前週の日曜〜日別の表の最終日を日曜始まりで描画。マスは `lib/weatherCalendar.ts` の `buildCalendar`（一日 or 選んだ時間帯＝`DailyForecastData.slots` の4時間区切りを合算）。 |
+| `weather/CalendarSlotPicker.tsx` | 時間帯の札 | 「一日」＋5区切りの札（`aria-pressed`）。区切りの定義・切替・保存は `lib/calendarSlots.ts`。 |
 | `weather/HourlyTable.tsx` | 時間別予報表 | 固定列幅テーブル。気温〜UVの多指標行・ミニグラフ・降水体感ラベル・日の出/入り・夜間網掛け・警報ガントバー。過去時間フェード。 |
 | `weather/WeatherIcon.tsx` | 天気アイコン | WMOコード→Meteocons ファイル名（昼夜・v2形式）と日本語ラベルへ変換して `<img>` 描画。 |
 | `weather/JmaWarningSummary.tsx` | 警報サマリー | 発令中警報を一覧表示（発表/継続/更新のステータス・発表時刻）。 |

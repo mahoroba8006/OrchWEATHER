@@ -10,6 +10,8 @@ import { Skeleton } from '../ui/Skeleton';
 import { Reveal } from '../ui/Reveal';
 import { DailyForecast } from './DailyForecast';
 import { WeatherCalendar } from './WeatherCalendar';
+import { CalendarSlotPicker } from './CalendarSlotPicker';
+import { loadCalendarSlots, saveCalendarSlots, type CalendarSlotSelection } from '../../lib/calendarSlots';
 import { currentPeriodStart } from '../../lib/weatherCalendar';
 import { JmaWarningSummary } from './JmaWarningSummary';
 import { AiCommentCard } from './AiCommentCard';
@@ -53,6 +55,12 @@ export function WeatherTab({ onOpenHistory }: { onOpenHistory?: (req: HistoryReq
   const hourlyScenery = useHourlyScenery();
   const hiddenRowKeySet = useMemo(() => new Set<string>(hiddenHourlyRows), [hiddenHourlyRows]);
   const [hourlyRowsOpen, setHourlyRowsOpen] = useState(false);
+  // カレンダーで見る時間帯（空＝一日）。端末ごとの設定
+  const [calendarSlots, setCalendarSlots] = useState<CalendarSlotSelection>(loadCalendarSlots);
+  const updateCalendarSlots = useCallback((next: CalendarSlotSelection) => {
+    setCalendarSlots(next);
+    saveCalendarSlots(next);
+  }, []);
 
   // デフォルト地点 or geoLocation が揃ったとき初期選択を確定させる
   useEffect(() => {
@@ -389,7 +397,11 @@ export function WeatherTab({ onOpenHistory }: { onOpenHistory?: (req: HistoryReq
                   : '時間帯でいちばん長い天気を表示'}
               </span>
             </div>
+            <div style={{ padding: '0 0.75rem 0.6rem' }}>
+              <CalendarSlotPicker value={calendarSlots} onChange={updateCalendarSlots} />
+            </div>
             <WeatherCalendar
+              slots={calendarSlots}
               pastDaily={data.pastDaily}
               daily={data.daily}
               weatherCodeMode={weatherCodeMode}

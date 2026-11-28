@@ -184,7 +184,7 @@
 ### D-1. `useForecast` / `useHistoricalForecast`
 **分岐・判断ロジック（共通パターン）:**
 - lat/lon（+startDate）が null → data=null で中断。
-- キャッシュ: `useForecast` TTL30分（キー`lat,lon`・モード非依存）。さらに `lib/forecastStore.ts` で最後に取れた予報を localStorage（`orch.forecast.v1`・最大3地点）に保存し、開いた直後は通信を待たずに表示して古ければ裏で取り直す（日本時間で今日取得した12時間以内のみ。日付をまたぐと「今日」がずれるため）。画面を前に戻したとき・`online` で、古ければ取り直す。`useHistoricalForecast` TTL60分（過去不変のため長め）。ヒット時は即セット。
+- キャッシュ: `useForecast` TTL30分（キー`lat,lon`・モード非依存）。さらに `lib/forecastStore.ts` で最後に取れた予報を localStorage（`orch.forecast.v2`（v2 で日ごとの4時間区切り `slots` を追加・v1 は保存時に削除）・最大3地点）に保存し、開いた直後は通信を待たずに表示して古ければ裏で取り直す（日本時間で今日取得した12時間以内のみ。日付をまたぐと「今日」がずれるため）。画面を前に戻したとき・`online` で、古ければ取り直す。`useHistoricalForecast` TTL60分（過去不変のため長め）。ヒット時は即セット。
 - **stale制御:** `activeKey.current !== key` の応答は破棄（地点連打時の古い応答無視）。
 - `useForecast` は `inflightRef` で多重発火中の loading を管理し、`refresh(force)` でキャッシュ無視再取得。
 

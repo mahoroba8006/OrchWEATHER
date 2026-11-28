@@ -2,6 +2,7 @@
 
 import { addDays } from '../lib/dateUtils';
 import { weatherFetchJson, weatherDataError } from '../lib/weatherFetch';
+import { CALENDAR_SLOTS, slotOfHour } from '../lib/calendarSlots';
 
 export interface HourlyForecast {
   time: string;          // "2026-05-21T15:00"
@@ -21,6 +22,15 @@ export interface HourlyForecast {
   sunshine: number;      // 分（直前1時間のうち日が差した長さ 0〜60）
   snowfall: number;      // cm
   uvIndex: number;       // UV index
+}
+
+/** 4時間ずつの区切り（朝4-8・午前8-12・午後12-16・夕16-20・夜20-翌4）の集計。カレンダーの時間帯表示用 */
+export interface DaySlot {
+  codes: number[];              // WMO codes（その区切りの時刻ぶん）
+  precipProbMax: number | null; // %
+  precipSum: number;            // mm
+  tempMax: number | null;       // ℃
+  tempMin: number | null;       // ℃
 }
 
 export interface DailyForecastData {
@@ -57,6 +67,7 @@ export interface DailyForecastData {
   pmWindMax:         number | null; // m/s max 12:00-19:00
   nightWindMax:      number | null; // m/s max 20:00-翌3:00
   isPlaceholder?:   boolean;       // true: 取得データなし（未来日など）—表示用
+  slots?:           DaySlot[];     // 区切り5つ（時間別データがある日のみ・予報の取得だけが作る）
 }
 
 // 時間別の一部フィールドはデータソース（過去API段階）によって欠落する。
@@ -150,9 +161,25 @@ export async function fetchForecast(lat: number, lon: number): Promise<ForecastD
     nightTempMax: number | null; nightTempMin: number | null;
     amWindMax: number | null; pmWindMax: number | null; nightWindMax: number | null;
   }>();
+  const daySlots = new Map<string, DaySlot[]>();
   for (const h of hourly) {
     const date = h.time.slice(0, 10);
     const hr = parseInt(h.time.slice(11, 13), 10);
+
+    // 4時間ずつの区切り（0-3 時は前日の夜）
+    const { index, dayOffset } = slotOfHour(hr);
+    const slotDate = dayOffset ? addDays(date, dayOffset) : date;
+    let slots = daySlots.get(slotDate);
+    if (!slots) {
+      slots = CALENDAR_SLOTS.map(() => ({ codes: [], precipProbMax: null, precipSum: 0, tempMax: null, tempMin: null }));
+      daySlots.set(slotDate, slots);
+    }
+    const s = slots[index];
+    s.codes.push(h.weatherCode);
+    s.precipProbMax = s.precipProbMax === null ? h.precipProb  : Math.max(s.precipProbMax, h.precipProb);
+    s.precipSum    += h.precipitation;
+    s.tempMax       = s.tempMax === null       ? h.temperature : Math.max(s.tempMax, h.temperature);
+    s.tempMin       = s.tempMin === null       ? h.temperature : Math.min(s.tempMin, h.temperature);
 
     // 0-3 時は前日の夜間に属する
     let targetDate: string;
@@ -247,6 +274,7 @@ export async function fetchForecast(lat: number, lon: number): Promise<ForecastD
     amWindMax:         dayAmPm.get(t)?.amWindMax          ?? null,
     pmWindMax:         dayAmPm.get(t)?.pmWindMax          ?? null,
     nightWindMax:      dayAmPm.get(t)?.nightWindMax       ?? null,
+    slots:             daySlots.get(t),
   };
   });
 

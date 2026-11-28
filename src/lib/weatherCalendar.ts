@@ -1,4 +1,4 @@
-import type { DailyForecastData } from '../api/forecast';
+import type { DailyForecastData, DaySlot } from '../api/forecast';
 import { addDays } from './dateUtils';
 import { selectCode, type WeatherCodeMode } from './wmoSeverity';
 
@@ -37,9 +37,45 @@ const sum3 = (d: DailyForecastData) =>
     ? d.precipSum
     : d.amPrecipSum + d.pmPrecipSum + d.nightPrecipSum;
 
+type CellValues = Pick<CalendarDay, 'code' | 'tempMax' | 'tempMin' | 'precipProb' | 'precipSum'>;
+
 /** 1日=4時〜翌4時（午前・午後・夜間の合計）。ただし概況は外で作業する午前・午後（4〜20時）だけで決める。
- *  時間別が無い日は日別の値で補う。日別の表の最終日より先のマスは null */
-export function buildCalendar(pastDaily: DailyForecastData[], daily: DailyForecastData[], today: string, mode: WeatherCodeMode): (CalendarDay | null)[] {
+ *  時間別が無い日は日別の値で補う */
+function wholeDay(d: DailyForecastData, mode: WeatherCodeMode): CellValues {
+  const codes = mode === 'frequency' ? [...d.amCodes, ...d.pmCodes] : [...d.amCodes, ...d.pmCodes, ...d.nightCodes];
+  const probs = [d.amPrecipProb, d.pmPrecipProb, d.nightPrecipProb].filter((p): p is number => p !== null);
+  return {
+    code: codes.length > 0 ? selectCode(codes, mode) : d.weatherCode,
+    tempMax: d.tempMax,
+    tempMin: d.tempMin,
+    precipProb: probs.length > 0 ? Math.max(...probs) : d.precipProbMax,
+    precipSum: sum3(d),
+  };
+}
+
+/** 選んだ区切りだけで集計（おおむね・ねんのためとも選んだ時刻すべてで決める）。データのある区切りが無ければ空 */
+function pickedSlots(slots: DaySlot[], selection: readonly number[], mode: WeatherCodeMode): CellValues {
+  const picked = selection.map(i => slots[i]).filter((s): s is DaySlot => !!s && s.codes.length > 0);
+  if (picked.length === 0) return { code: null, tempMax: null, tempMin: null, precipProb: null, precipSum: null };
+  const nums = (xs: (number | null)[]) => xs.filter((x): x is number => x !== null);
+  const maxs = nums(picked.map(s => s.tempMax));
+  const mins = nums(picked.map(s => s.tempMin));
+  const probs = nums(picked.map(s => s.precipProbMax));
+  return {
+    code: selectCode(picked.flatMap(s => s.codes), mode),
+    tempMax: maxs.length > 0 ? Math.max(...maxs) : null,
+    tempMin: mins.length > 0 ? Math.min(...mins) : null,
+    precipProb: probs.length > 0 ? Math.max(...probs) : null,
+    precipSum: picked.reduce((a, s) => a + s.precipSum, 0),
+  };
+}
+
+/** カレンダーのマス。selection（区切りの番号）が空なら1日、あれば選んだ時間帯だけで天気・気温・降水確率・雨量を出す。
+ *  区切りを持たない日（古い保存データ）は1日の値。日別の表の最終日より先のマスは null */
+export function buildCalendar(
+  pastDaily: DailyForecastData[], daily: DailyForecastData[], today: string, mode: WeatherCodeMode,
+  selection: readonly number[] = [],
+): (CalendarDay | null)[] {
   const byDate = new Map([...pastDaily, ...daily].map(d => [d.date, d]));
   const tableDates = new Set(daily.filter(d => !d.isPlaceholder).map(d => d.date));
   const { first, last, gridEnd } = calendarRange(today, daily);
@@ -48,19 +84,17 @@ export function buildCalendar(pastDaily: DailyForecastData[], daily: DailyForeca
     if (date > last) { cells.push(null); continue; }
     const d = byDate.get(date);
     const status: CalendarStatus = date < today ? 'past' : date === today ? 'today' : 'future';
-    const has = d && !d.isPlaceholder;
-    const codes = !d ? [] : mode === 'frequency' ? [...d.amCodes, ...d.pmCodes] : [...d.amCodes, ...d.pmCodes, ...d.nightCodes];
-    const probs = d ? [d.amPrecipProb, d.pmPrecipProb, d.nightPrecipProb].filter((p): p is number => p !== null) : [];
+    const has = !!d && !d.isPlaceholder;
+    const v: CellValues = !has
+      ? { code: null, tempMax: null, tempMin: null, precipProb: null, precipSum: null }
+      : selection.length > 0 && d.slots ? pickedSlots(d.slots, selection, mode) : wholeDay(d, mode);
     cells.push({
       date,
       status,
       far: date >= addDays(today, FAR_FROM),
-      code: !has ? null : codes.length > 0 ? selectCode(codes, mode) : d.weatherCode,
-      tempMax: has ? d.tempMax : null,
-      tempMin: has ? d.tempMin : null,
-      precipProb: !has || status === 'past' ? null : probs.length > 0 ? Math.max(...probs) : d.precipProbMax,
-      precipSum: has ? sum3(d) : null,
-      pickable: tableDates.has(date) || (status === 'past' && !!has),
+      ...v,
+      precipProb: status === 'past' ? null : v.precipProb,
+      pickable: tableDates.has(date) || (status === 'past' && has),
     });
   }
   return cells;

@@ -31,12 +31,12 @@ describe('前回の予報を端末に保存', () => {
     expect(loadStoredForecast(1, 0, NOW)).toBeNull();
     expect(loadStoredForecast(3, 0, NOW)?.fetchedAt).toBe(NOW + 1);
     expect(loadStoredForecast(2, 0, NOW)).not.toBeNull();
-    expect(JSON.parse(localStorage.getItem('orch.forecast.v1')!)).toHaveLength(3);
+    expect(JSON.parse(localStorage.getItem('orch.forecast.v2')!)).toHaveLength(3);
   });
   it('壊れた保存内容は無視する', () => {
-    localStorage.setItem('orch.forecast.v1', '{not json');
+    localStorage.setItem('orch.forecast.v2', '{not json');
     expect(loadStoredForecast(35, 139, NOW)).toBeNull();
-    localStorage.setItem('orch.forecast.v1', JSON.stringify([{ key: '35,139', data: { hourly: 1 } }]));
+    localStorage.setItem('orch.forecast.v2', JSON.stringify([{ key: '35,139', data: { hourly: 1 } }]));
     expect(loadStoredForecast(35, 139, NOW)).toBeNull();
   });
 });

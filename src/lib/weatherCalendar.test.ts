@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildCalendar, calendarRange, currentPeriodStart, skyKind } from './weatherCalendar';
 import { addDays } from './dateUtils';
-import type { DailyForecastData } from '../api/forecast';
+import type { DailyForecastData, DaySlot } from '../api/forecast';
 
 const day = (date: string, extra: Partial<DailyForecastData> = {}): DailyForecastData => ({
   date, weatherCode: 3, tempMax: 20, tempMin: 10, precipProbMax: 50, precipSum: 9,
@@ -68,6 +68,55 @@ describe('buildCalendar', () => {
     const t = cells.find(x => x?.date === today)!;
     expect([t.code, t.tempMax, t.precipProb, t.pickable]).toEqual([null, null, null, false]);
     expect(cells.find(x => x?.date === '2026-10-21')!.code).toBeNull();
+  });
+});
+
+describe('buildCalendar（時間帯で見る）', () => {
+  // 区切り: 朝=雨2時間・晴れ2時間／午前=晴れ／午後=くもり／夕=晴れ／夜=晴れ7時間・雷1時間
+  const slot = (codes: number[], extra: Partial<DaySlot> = {}): DaySlot => ({ codes, precipProbMax: 10, precipSum: 0, tempMax: 15, tempMin: 10, ...extra });
+  const slots: DaySlot[] = [
+    slot([61, 61, 0, 0], { precipProbMax: 60, precipSum: 2.4, tempMax: 9, tempMin: 6 }),
+    slot([0, 0, 0, 0], { tempMax: 18, tempMin: 12 }),
+    slot([3, 3, 3, 3], { precipProbMax: 30, tempMax: 21, tempMin: 19 }),
+    slot([0, 0, 0, 0], { precipSum: 0.3, tempMax: 17, tempMin: 13 }),
+    slot([0, 0, 0, 0, 0, 0, 0, 95], { precipProbMax: 80, precipSum: 5, tempMax: 12, tempMin: 4 }),
+  ];
+  const at = (sel: number[], mode: 'severity' | 'frequency' = 'frequency') =>
+    buildCalendar(past, [day(today, { slots }), ...future.slice(1)], today, mode, sel).find(c => c?.date === today)!;
+
+  it('朝だけ: 天気・気温・確率・雨量を朝の区切りで出す（同数は降る方）', () => {
+    expect(at([0])).toMatchObject({ code: 61, tempMax: 9, tempMin: 6, precipProb: 60, precipSum: 2.4 });
+  });
+
+  it('離れた組み合わせ（朝＋夕）は選んだ時刻をまとめて集計', () => {
+    // 晴れ6・雨2 → おおむね晴れ／ねんのため雨
+    expect(at([0, 3])).toMatchObject({ code: 0, tempMax: 17, tempMin: 6, precipProb: 60 });
+    expect(at([0, 3]).precipSum).toBeCloseTo(2.7, 5);
+    expect(at([0, 3], 'severity').code).toBe(61);
+  });
+
+  it('夜を選べば、おおむねでも夜の時刻で決める', () => {
+    expect(at([4], 'severity').code).toBe(95);
+    expect(at([4]).code).toBe(0);
+    expect(at([2, 4])).toMatchObject({ tempMax: 21, tempMin: 4, precipProb: 80, precipSum: 5 });
+  });
+
+  it('選んだ区切りにデータが無ければ空欄。区切りを持たない日は1日の値', () => {
+    const empty = day(today, { slots: [slot([]), ...slots.slice(1)] });
+    const c = buildCalendar(past, [empty, ...future.slice(1)], today, 'frequency', [0]).find(x => x?.date === today)!;
+    expect(c).toMatchObject({ code: null, tempMax: null, tempMin: null, precipProb: null, precipSum: null });
+    const old = buildCalendar(past, future, today, 'severity', [0]).find(x => x?.date === today)!;
+    expect(old).toMatchObject({ code: 61, tempMax: 20, tempMin: 10, precipSum: 1.5 });
+  });
+
+  it('空（一日）は今までと同じ', () => {
+    expect(at([])).toMatchObject({ code: 0, tempMax: 20, tempMin: 10, precipSum: 1.5 });
+  });
+
+  it('過ぎた日は時間帯でも降水確率を出さない', () => {
+    const y = addDays(today, -1);
+    const c = buildCalendar([day(y, { slots })], future, today, 'frequency', [0]).find(x => x?.date === y)!;
+    expect(c).toMatchObject({ code: 61, precipProb: null, precipSum: 2.4 });
   });
 });
 

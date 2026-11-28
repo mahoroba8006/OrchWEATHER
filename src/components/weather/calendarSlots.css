@@ -1,0 +1,36 @@
+/* カレンダーで見る時間帯の札（「一日」＋4時間ずつ5つ）。390px 幅でも6枚が1列に入るよう等分 */
+.cal-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-sunken);
+  border-radius: 12px;
+}
+.cal-slots__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 40px;
+  padding: 3px 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 9px;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, color 0.15s;
+}
+.cal-slots__item:hover { background: transparent; color: var(--ink-1); }
+.cal-slots__item[aria-pressed='true'] {
+  background: var(--surface-card);
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgba(23, 25, 28, 0.06), 0 2px 8px rgba(23, 25, 28, 0.06);
+}
+.cal-slots__label { font-size: 0.75rem; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+.cal-slots__range { font-size: 0.6rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cal-slots__item[aria-pressed='true'] .cal-slots__range { color: var(--ink-2); }
