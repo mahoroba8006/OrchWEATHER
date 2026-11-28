@@ -11,9 +11,12 @@ export function CalendarSlotPicker({ value, onChange }: Props) {
   const whole = value.length === 0;
   return (
     <div role="group" aria-label="カレンダーで見る時間帯" className="cal-slots">
-      <button type="button" className="cal-slots__item" aria-pressed={whole} onClick={() => { if (!whole) onChange([]); }}>
-        <span className="cal-slots__label">一日</span>
-      </button>
+      <div className="cal-slots__group">
+        <button type="button" className="cal-slots__item" aria-pressed={whole} onClick={() => { if (!whole) onChange([]); }}>
+          <span className="cal-slots__label">一日</span>
+        </button>
+      </div>
+      <div className="cal-slots__group cal-slots__group--slots">
       {CALENDAR_SLOTS.map((s, i) => (
         <button
           key={s.range}
@@ -27,6 +30,7 @@ export function CalendarSlotPicker({ value, onChange }: Props) {
           <span className="cal-slots__range">{s.range}</span>
         </button>
       ))}
+      </div>
     </div>
   );
 }
