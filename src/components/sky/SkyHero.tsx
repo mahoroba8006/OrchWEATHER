@@ -150,7 +150,7 @@ export function SkyHero({
           <span className="sky-hero__temp">{`${shown === null ? '—' : Math.round(shown)}°`}</span>
           {weatherCode !== null && (
             <span aria-hidden="true" className={`sky-hero__icon${wideTemp ? ' sky-hero__icon--wide-temp' : ''}`}>
-              <WeatherIcon code={weatherCode} isNight={sky.isNight} size={120} />
+              <WeatherIcon code={weatherCode} isNight={sky.isNight} size={144} />
             </span>
           )}
         </m.div>

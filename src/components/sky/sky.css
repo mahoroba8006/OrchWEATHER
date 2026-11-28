@@ -231,28 +231,31 @@
   margin-top: 0.5rem;
 }
 .sky-hero__temp {
-  font-size: clamp(60px, 17vw, 92px);
+  font-size: clamp(52px, 14vw, 80px);
   font-weight: 300;
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 .sky-hero__icon {
-  /* ヒーローの水平中央より少し右に置く（気温と同じ帯）。スマホでは「28°」の3文字に重ならないよう中央から20px右へ */
+  /* ヒーローの水平中央に置く（気温と同じ帯）。右上のボタンにかからない大きさ。押す操作は下のボタンへ通す */
   position: absolute;
-  left: calc(50% + 20px);
+  left: 50%;
+  pointer-events: none;
   top: 50%;
   transform: translate(-50%, -50%);
   display: inline-flex;
-  width: 112px;
-  height: 112px;
+  width: 128px;
+  height: 128px;
 }
 .sky-hero__icon > * { width: 100%; height: 100%; }
 /* 768px 未満で気温が4文字以上（-12° など）のときは、中央ではなく行の右端へ（数字に重ねない） */
 .sky-hero__icon--wide-temp { left: auto; right: 0; transform: translateY(-50%); }
-@media (min-width: 400px) { .sky-hero__icon { width: 120px; height: 120px; } }
+/* 360px 未満（初代 iPhone SE など）は右上のボタン・気温にかからない大きさに */
+@media (max-width: 359px) { .sky-hero__icon { width: 96px; height: 96px; } }
+@media (min-width: 400px) { .sky-hero__icon { width: 144px; height: 144px; } }
 @media (min-width: 768px) {
-  .sky-hero__icon, .sky-hero__icon--wide-temp { left: 50%; right: auto; transform: translate(-50%, -50%); width: 168px; height: 168px; }
+  .sky-hero__icon, .sky-hero__icon--wide-temp { left: 50%; right: auto; transform: translate(-50%, -50%); width: 192px; height: 192px; }
 }
 
 .sky-hero__meta { margin-top: 0.5rem; }
