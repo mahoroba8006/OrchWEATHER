@@ -72,7 +72,7 @@ export function SekkiChapter() {
           </ol>
         </div>
         <div className="lp-sekki__card">
-          <Shot src="/lp/review-card-2.webp" alt="節気のふりかえりカード（処暑）— 去年・5年平均と比べた気温・雨・日照" width={780} height={1114} />
+          <Shot src="/lp/review-card-2.webp" alt="節気のふりかえりカード（処暑）— 去年・5年平均と比べた気温・雨・日照" width={700} height={980} />
         </div>
         </div>
       </div>

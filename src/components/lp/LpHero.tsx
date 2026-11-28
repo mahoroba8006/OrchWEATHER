@@ -27,7 +27,7 @@ export function LpHero({ loading, error, onLogin, onTryGuest }: {
         {error && <p className="lp-error" role="alert">{error}</p>}
       </div>
       <div className="lp-hero__device">
-        <Shot src="/lp/review-card.webp" alt="節気のふりかえりカード（白露）— 去年・5年平均と比べた気温・雨・日照" width={780} height={1114} eager />
+        <Shot src="/lp/review-card.webp" alt="節気のふりかえりカード（白露）— 去年・5年平均と比べた気温・雨・日照" width={700} height={980} eager />
         <div className="lp-hero__badge">
           <p className="lp-chip">
             積算温度 去年より<CountUp to={18} delay={1100} />日遅い
