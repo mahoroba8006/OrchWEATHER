@@ -126,7 +126,7 @@ export function SkyHero({
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
             >
-              <SekkiArt index={sekkiIndex} variant="backdrop" size={200} />
+              <SekkiArt index={sekkiIndex} variant="backdrop" size={150} />
             </m.div>
           </div>
         )}
@@ -150,7 +150,7 @@ export function SkyHero({
           <span className="sky-hero__temp">{`${shown === null ? '—' : Math.round(shown)}°`}</span>
           {weatherCode !== null && (
             <span aria-hidden="true" className={`sky-hero__icon${wideTemp ? ' sky-hero__icon--wide-temp' : ''}`}>
-              <WeatherIcon code={weatherCode} isNight={sky.isNight} size={88} />
+              <WeatherIcon code={weatherCode} isNight={sky.isNight} size={120} />
             </span>
           )}
         </m.div>

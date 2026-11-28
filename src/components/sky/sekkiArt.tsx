@@ -32,7 +32,7 @@ export function SekkiArt({ index, size = 56, className, variant = 'icon' }: { in
       draggable={false}
       decoding="async"
       // 空もようの上部（最初の画面・大きい）だけすぐ読む。LP の24枚などは見えるところまで来てから
-      loading={variant === 'backdrop' && size >= 150 ? 'eager' : 'lazy'}
+      loading={variant === 'backdrop' && size >= 120 ? 'eager' : 'lazy'}
       className={className}
     />
   );

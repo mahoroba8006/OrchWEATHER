@@ -37,7 +37,7 @@ describe('SekkiArt', () => {
   });
 
   it('空もようの上部（大きい backdrop）だけすぐ読み、LP の小さい backdrop は後から', () => {
-    const { container } = render(<><SekkiArt index={0} variant="backdrop" size={200} /><SekkiArt index={0} variant="backdrop" size={72} /></>);
+    const { container } = render(<><SekkiArt index={0} variant="backdrop" size={150} /><SekkiArt index={0} variant="backdrop" size={72} /></>);
     const [hero, tile] = container.querySelectorAll('img');
     expect(hero.getAttribute('loading')).toBe('eager');
     expect(tile.getAttribute('loading')).toBe('lazy');
