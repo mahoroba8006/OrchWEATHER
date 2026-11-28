@@ -277,12 +277,18 @@
   bottom: 40px; /* カードの重なり24pxの手前に収める */
   width: 200px;
   height: 200px;
-  opacity: 0.3;
   line-height: 0;
   pointer-events: none;
+  --sky-art-opacity: 0.8;
 }
-.sky-hero__art--night { opacity: 0.22; }
-.sky-hero__art svg { width: 100%; height: 100%; display: block; }
+/* 濃さは絵（img）にかける。外側の枠は出てくるときの動き（Motion の opacity 0→1）が上書きするため、ここに置くと効かない */
+.sky-hero__art--night { --sky-art-opacity: 0.6; }
+.sky-hero__art img {
+  width: 100%; height: 100%; display: block; opacity: var(--sky-art-opacity);
+  /* 下側は節気名（右下の文字）と重なるので、下へ行くほど薄くする */
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.3) 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.3) 100%);
+}
 
 /* 最下段: 左に最終更新、右に二十四節気・七十二候（右寄せ）。margin-top:auto でヒーロー下部に沈める。
    背の高い画面では 40vh の最小高が吸収して高さは増えない。下端パディング40px＋カード重なり24pxの手前に置く。 */
