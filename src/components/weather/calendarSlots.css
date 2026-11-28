@@ -1,4 +1,4 @@
-/* カレンダーで見る時間帯の札。「一日」と時間帯5つは別の枠に分け、時間帯は等分。名前と時刻を1行に（390px でも1列・高さを抑える） */
+/* カレンダーで見る時間帯の札。「一日」と時間帯5つは別の枠に分け、名前と時刻を1行に（390px でも1列・高さを抑える） */
 .cal-slots {
   display: flex;
   gap: 6px;
@@ -11,10 +11,11 @@
 }
 .cal-slots__group--slots {
   flex: 1;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-width: 0;
   gap: 2px;
 }
+/* 時間帯の札は文字の長さに合わせて幅を割り振る（等分だと「昼すぎ 12-16」が 390px で入らない） */
+.cal-slots__group--slots .cal-slots__item { flex: 1 0 auto; }
 .cal-slots__item {
   display: flex;
   align-items: baseline;

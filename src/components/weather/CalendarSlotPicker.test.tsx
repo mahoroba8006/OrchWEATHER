@@ -11,7 +11,7 @@ describe('CalendarSlotPicker', () => {
   it('一日＋5つの時間帯。空なら一日が選ばれている', () => {
     const { container } = render(<CalendarSlotPicker value={[]} onChange={vi.fn()} />);
     expect([...container.querySelectorAll('button')].map(b => b.textContent))
-      .toEqual(['一日', '朝4-8', '午前8-12', '午後12-16', '夕16-20', '夜20-4']);
+      .toEqual(['一日', '朝4-8', '昼まえ8-12', '昼すぎ12-16', '夕16-20', '夜20-4']);
     expect(pressed(container)).toEqual(['一日']);
   });
 

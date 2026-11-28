@@ -24,7 +24,7 @@ export interface HourlyForecast {
   uvIndex: number;       // UV index
 }
 
-/** 4時間ずつの区切り（朝4-8・午前8-12・午後12-16・夕16-20・夜20-翌4）の集計。カレンダーの時間帯表示用 */
+/** 4時間ずつの区切り（朝4-8・昼まえ8-12・昼すぎ12-16・夕16-20・夜20-翌4）の集計。カレンダーの時間帯表示用 */
 export interface DaySlot {
   codes: number[];              // WMO codes（その区切りの時刻ぶん）
   precipProbMax: number | null; // %

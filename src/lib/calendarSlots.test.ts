@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getCalendarSlots, setCalendarSlots, slotOfHour, toggleSlot } from './calendarSlots';
 
 describe('slotOfHour', () => {
-  it('4時間ずつ（朝4-8・午前8-12・午後12-16・夕16-20・夜20-4）。0〜3時は前日の夜', () => {
+  it('4時間ずつ（朝4-8・昼まえ8-12・昼すぎ12-16・夕16-20・夜20-4）。0〜3時は前日の夜', () => {
     expect([4, 7, 8, 11, 12, 15, 16, 19, 20, 23].map(h => slotOfHour(h).index)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
     expect(slotOfHour(20).dayOffset).toBe(0);
     expect(slotOfHour(0)).toEqual({ index: 4, dayOffset: -1 });
