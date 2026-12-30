@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCalendar, calendarRange, currentPeriodStart, skyKind } from './weatherCalendar';
+import { buildCalendar, calendarRange, currentPeriodStart, hourlyStartFor, skyKind } from './weatherCalendar';
 import { addDays } from './dateUtils';
 import type { DailyForecastData, DaySlot } from '../api/forecast';
 
@@ -157,5 +157,30 @@ describe('currentPeriodStart', () => {
   it('0〜4時は前日の夜間の始まり（月をまたいでも）', () => {
     expect(currentPeriodStart(at('2026-10-30T03:59'))).toBe('2026-10-29T20:00');
     expect(currentPeriodStart(at('2026-11-01T00:00'))).toBe('2026-10-31T20:00');
+  });
+});
+
+describe('hourlyStartFor', () => {
+  const at = (jst: string) => new Date(`${jst}+09:00`);
+  const now = at('2026-10-29T13:00');
+
+  it('明日から先は選んだ時間帯の始まり。一日は朝4時・複数なら早いほう', () => {
+    expect(hourlyStartFor('2026-10-30', [], now)).toBe('2026-10-30T04:00');
+    expect([0, 1, 2, 3, 4].map(i => hourlyStartFor('2026-10-30', [i], now).slice(11, 13))).toEqual(['04', '08', '12', '16', '20']);
+    expect(hourlyStartFor('2026-10-30', [1, 3], now)).toBe('2026-10-30T08:00');
+  });
+
+  it('今日は、終わった時間帯を飛ばす。途中の時間帯はその始まり', () => {
+    expect(hourlyStartFor('2026-10-29', [3], now)).toBe('2026-10-29T16:00');
+    expect(hourlyStartFor('2026-10-29', [2], now)).toBe('2026-10-29T12:00');
+    expect(hourlyStartFor('2026-10-29', [0, 3], now)).toBe('2026-10-29T16:00');
+    expect(hourlyStartFor('2026-10-29', [0], at('2026-10-29T07:59'))).toBe('2026-10-29T04:00');
+    expect(hourlyStartFor('2026-10-29', [4], at('2026-10-29T23:30'))).toBe('2026-10-29T20:00');
+  });
+
+  it('今日で、一日か、選んだ時間帯がすべて終わっているときは今の時間帯の始まり', () => {
+    expect(hourlyStartFor('2026-10-29', [], now)).toBe('2026-10-29T12:00');
+    expect(hourlyStartFor('2026-10-29', [0], at('2026-10-29T08:00'))).toBe('2026-10-29T04:00');
+    expect(hourlyStartFor('2026-10-29', [0, 1], now)).toBe('2026-10-29T12:00');
   });
 });

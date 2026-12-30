@@ -1,4 +1,5 @@
 import type { DailyForecastData, DaySlot } from '../api/forecast';
+import type { CalendarSlotSelection } from './calendarSlots';
 import { addDays } from './dateUtils';
 import { selectCode, type WeatherCodeMode } from './wmoSeverity';
 
@@ -117,4 +118,17 @@ export function currentPeriodStart(now: Date = new Date()): string {
   const h = jst.getUTCHours();
   if (h < 4) return `${addDays(date, -1)}T20:00`;
   return `${date}T${h >= 20 ? '20' : h >= 12 ? '12' : '04'}:00`;
+}
+
+/**
+ * カレンダーの日付を押したとき、時間別の表の左端に出す時刻 "YYYY-MM-DDTHH:00"。
+ * 選んだ時間帯（複数なら早いほう）の始まり。「一日」は朝4時。
+ * 今日は、もう終わった時間帯を飛ばす。「一日」や、選んだ時間帯がすべて終わっているときは今の時間帯の始まり
+ */
+export function hourlyStartFor(date: string, slots: CalendarSlotSelection, now: Date = new Date()): string {
+  const jst = new Date(now.getTime() + 9 * 3600000);
+  const isToday = date === jst.toISOString().slice(0, 10);
+  const starts = slots.map(i => 4 + i * 4);
+  const start = isToday ? starts.find(h => jst.getUTCHours() < h + 4) : starts[0] ?? 4;
+  return start === undefined ? currentPeriodStart(now) : `${date}T${String(start).padStart(2, '0')}:00`;
 }
