@@ -5,7 +5,7 @@ import type { CompareTarget } from '../hooks/useWeather';
 import type { WeatherData } from '../api/weather';
 import { useAppStore } from '../store';
 import { dailyGdd, gddLabel } from '../lib/gdd';
-import { calcVPD } from '../lib/vpd';
+import { calcVPD, SHOW_VPD_IN_COMPARE } from '../lib/vpd';
 import { accumulate } from '../lib/accum';
 
 interface DailyRawTableProps {
@@ -49,8 +49,10 @@ const METRICS: { label: string; key: keyof DayRow; fixed: number }[] = [
   { label: '日照時間(h)',    key: 'sunshineDuration', fixed: 1 },
   { label: '最高湿度(%)',    key: 'humidMax',         fixed: 1 },
   { label: '最低湿度(%)',    key: 'humidMin',         fixed: 1 },
-  { label: '最高飽差(g/m³)', key: 'vpdMax',          fixed: 2 },
-  { label: '最低飽差(g/m³)', key: 'vpdMin',          fixed: 2 },
+  ...(SHOW_VPD_IN_COMPARE ? [
+    { label: '最高飽差(g/m³)', key: 'vpdMax' as const, fixed: 2 },
+    { label: '最低飽差(g/m³)', key: 'vpdMin' as const, fixed: 2 },
+  ] : []),
 ];
 
 export function DailyRawTable({ targets, weatherData, getLocationName, accumStartDates, baseTempSettings, gddUpperTemps }: DailyRawTableProps) {
@@ -237,7 +239,7 @@ export function DailyRawTable({ targets, weatherData, getLocationName, accumStar
         </Button>
       )}
       <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--ink-3)', lineHeight: 1.6 }}>
-        グラフに表示されているすべての項目（気温・降水・日射・日照・湿度・飽差・累積値など）を一括で取得できます。※予測値は含まれません
+        グラフに表示されているすべての項目（気温・降水・日射・日照・湿度{SHOW_VPD_IN_COMPARE && '・飽差'}・累積値など）を一括で取得できます。※予測値は含まれません
       </p>
     </div>
   );

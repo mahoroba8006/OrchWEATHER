@@ -6,3 +6,6 @@ export function calcVPD(tempC: number, humidPct: number): number {
   const a_max = 216.67 * e_s_hPa / (tempC + 273.15);
   return a_max * (1 - humidPct / 100);
 }
+
+// 「空くらべ」に飽差（グラフのタブ・CSV の列）を出すか。使い道が定まるまで非表示。計算とグラフは残してあり、true で元に戻る
+export const SHOW_VPD_IN_COMPARE: boolean = false;

@@ -13,6 +13,7 @@ import { SegmentedControl } from '../ui/SegmentedControl';
 import { CustomWideBar, CustomRangeBar, ForecastRangeBar } from './chartShapes';
 import type { ChartId, useAnalysisState } from './useAnalysisState';
 import { gddLabel } from '../../lib/gdd';
+import { SHOW_VPD_IN_COMPARE } from '../../lib/vpd';
 import './analysis.css';
 
 const CHART_TABS: { id: ChartId; label: string }[] = [
@@ -22,7 +23,7 @@ const CHART_TABS: { id: ChartId; label: string }[] = [
   { id: 'radiation', label: '日射量' },
   { id: 'sunshine',  label: '日照時間' },
   { id: 'humid',     label: '湿度' },
-  { id: 'vpd',       label: '飽差' },
+  ...(SHOW_VPD_IN_COMPARE ? [{ id: 'vpd' as const, label: '飽差' }] : []),
 ];
 
 // チャート共通の見た目（軸線なし・淡い横グリッド・等幅数字の小さな目盛り）
